@@ -23,7 +23,7 @@ export default function Sidebar({
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
               <BookOpen className="h-3.5 w-3.5" />
-              <span>FrontendLab</span>
+              <span>Frontend-Lab</span>
             </div>
             <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-100">
               Ringkasan Materi UTS
