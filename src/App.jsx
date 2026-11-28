@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Menu, Moon, Printer, Sun } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Menu, Moon, Printer, RotateCcw, Sun } from 'lucide-react';
 import { MODULES } from './data/modules';
 import Sidebar from './components/Sidebar';
 import MarkdownRenderer from './components/MarkdownRenderer';
@@ -29,6 +29,7 @@ export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [recallMode, setRecallMode] = useState(false);
+  const [recallResetSeed, setRecallResetSeed] = useState(0);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -173,7 +174,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setRecallMode((prev) => !prev)}
@@ -182,11 +183,23 @@ export default function App() {
                     ? 'border-amber-400 bg-amber-100 text-amber-950 dark:border-amber-500/60 dark:bg-amber-500/20 dark:text-amber-200'
                     : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300'
                 }`}
-                title="Sembunyikan istilah kunci agar bisa ditebak saat belajar"
+                title="Biarkan istilah terlihat dan buramkan penjelasannya untuk latihan hafalan"
               >
                 {recallMode ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                 <span>{recallMode ? 'Uji Hafalan: Aktif' : 'Mode Uji Hafalan'}</span>
               </button>
+
+              {recallMode && (
+                <button
+                  type="button"
+                  onClick={() => setRecallResetSeed((s) => s + 1)}
+                  className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-0.5 font-medium text-stone-600 transition hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300"
+                  title="Buramkan kembali semua penjelasan yang sudah dibuka"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Tutup Lagi</span>
+                </button>
+              )}
 
               {activeView !== 'all' && (
                 <button
@@ -209,7 +222,11 @@ export default function App() {
                   id={mod.id}
                   className={idx > 0 ? 'print-module-break border-t border-stone-200 pt-12 dark:border-stone-800' : ''}
                 >
-                  <MarkdownRenderer content={mod.content} recallMode={recallMode} />
+                  <MarkdownRenderer
+                    key={`${mod.id}-${recallMode}-${recallResetSeed}`}
+                    content={mod.content}
+                    recallMode={recallMode}
+                  />
                 </article>
               ))}
             </div>
@@ -218,7 +235,7 @@ export default function App() {
               <>
                 <article id={activeModule.id}>
                   <MarkdownRenderer
-                    key={`${activeModule.id}-${recallMode}`}
+                    key={`${activeModule.id}-${recallMode}-${recallResetSeed}`}
                     content={activeModule.content}
                     recallMode={recallMode}
                   />

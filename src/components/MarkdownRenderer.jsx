@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { Children, cloneElement, isValidElement, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { Check, Copy } from 'lucide-react';
 import MermaidDiagramBlock from './MermaidDiagramBlock';
+import { splitTermAndExplanation } from '../utils/recallSplit';
 
 function extractText(node) {
   if (typeof node === 'string') return node;
@@ -15,30 +16,101 @@ function extractText(node) {
   return '';
 }
 
-function RecallStrong({ children }) {
+function RecallMask({ children }) {
   const [revealed, setRevealed] = useState(false);
 
+  const nodes = Children.toArray(children);
+  let leadingSpace = '';
+  if (nodes.length > 0 && typeof nodes[0] === 'string') {
+    const match = /^(\s+)(.*)$/s.exec(nodes[0]);
+    if (match) {
+      leadingSpace = match[1];
+      nodes[0] = match[2];
+    }
+  }
+
   return (
-    <strong
-      role="button"
-      tabIndex={0}
-      onClick={() => setRevealed((prev) => !prev)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setRevealed((prev) => !prev);
-        }
-      }}
-      title={revealed ? 'Klik untuk sembunyikan lagi' : 'Klik untuk intip istilah kunci'}
-      className={`cursor-pointer rounded px-1 transition select-none print:!blur-none ${
-        revealed
-          ? 'bg-amber-100/80 text-stone-950 dark:bg-amber-500/20 dark:text-amber-200'
-          : 'bg-stone-200/80 blur-[4px] hover:blur-[2px] dark:bg-stone-700/80'
-      }`}
-    >
-      {children}
-    </strong>
+    <>
+      {leadingSpace}
+      <span
+        role="button"
+        tabIndex={0}
+        aria-pressed={revealed}
+        onClick={() => setRevealed((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setRevealed((prev) => !prev);
+          }
+        }}
+        title={revealed ? 'Klik untuk sembunyikan penjelasan' : 'Klik untuk intip penjelasan'}
+        className={`cursor-pointer rounded px-1 transition select-none print:!bg-transparent print:!blur-none ${
+          revealed
+            ? 'bg-amber-100/70 text-stone-900 dark:bg-amber-500/15 dark:text-stone-100'
+            : 'bg-stone-200/70 blur-[5px] hover:blur-[3px] dark:bg-stone-700/70'
+        }`}
+      >
+        {nodes}
+      </span>
+    </>
   );
+}
+
+function renderRecallSplit(children) {
+  const { mode, termNodes, explanationNodes, nestedLists } =
+    splitTermAndExplanation(children);
+
+  if (mode === 'passthrough' || mode === 'visible') {
+    return (
+      <>
+        {termNodes}
+        {nestedLists}
+      </>
+    );
+  }
+
+  if (mode === 'mask-all') {
+    return (
+      <>
+        <RecallMask>{explanationNodes}</RecallMask>
+        {nestedLists}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {termNodes}
+      <RecallMask>{explanationNodes}</RecallMask>
+      {nestedLists}
+    </>
+  );
+}
+
+function RecallParagraph({ children, ...props }) {
+  return <p {...props}>{renderRecallSplit(children)}</p>;
+}
+
+function RecallListItem({ children, ...props }) {
+  return <li {...props}>{renderRecallSplit(children)}</li>;
+}
+
+function RecallTableRow({ children, ...props }) {
+  let tdIndex = 0;
+  const mapped = Children.map(children, (child) => {
+    if (!isValidElement(child) || child.type !== 'td') {
+      return child;
+    }
+    const currentIdx = tdIndex;
+    tdIndex += 1;
+    if (currentIdx === 0) {
+      return child;
+    }
+    return cloneElement(child, {
+      children: <RecallMask>{child.props.children}</RecallMask>,
+    });
+  });
+  return <tr {...props}>{mapped}</tr>;
 }
 
 function PreBlock({ children, ...props }) {
@@ -100,7 +172,13 @@ export default function MarkdownRenderer({ content, recallMode = false }) {
         rehypePlugins={[rehypeHighlight]}
         components={{
           pre: PreBlock,
-          ...(recallMode ? { strong: RecallStrong } : {}),
+          ...(recallMode
+            ? {
+                p: RecallParagraph,
+                li: RecallListItem,
+                tr: RecallTableRow,
+              }
+            : {}),
           table: ({ children, ...props }) => (
             <div className="table-wrap">
               <table {...props}>{children}</table>
