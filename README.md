@@ -15,7 +15,7 @@ Aplikasi web **100% frontend** untuk membaca, menguji ingatan, dan mempraktikkan
   - `M5`: CSS Grid (`auto-fit minmax`) & eksperimen Gestalt Proximity
   - `M6`: Simulasi array `filter`, `map`, dan `reduce`
   - `M7`: Demo tombol `aria-busy` & native `<dialog>`
-- **Cek Pemahaman Cepat**: 3 soal latihan interaktif di akhir setiap modul lengkap dengan pembahasan instan.
+- **Cek Pemahaman Cepat**: 12 soal latihan interaktif di akhir setiap modul (`M1`–`M7`, mendukung pilihan tunggal dan pilihan jamak) lengkap dengan pembahasan instan.
 - **Tema Terang / Gelap & Export PDF (A4)**: Preferensi tema tersimpan di `localStorage`, dan halaman cetak A4 otomatis menonaktifkan blur hafalan serta menyembunyikan elemen kontrol interaktif (`.no-print`).
 - **Responsif di Ponsel & Desktop**: Mendukung drawer navigasi mobile, tabel/blok kode yang dapat digeser horizontal, serta layout yang menyesuaikan ukuran layar.
 
